@@ -1,8 +1,149 @@
 {
+	"$schema": "http://json-schema.org/draft-07/schema#",
 	"title": "LAN Party Publishing Schema version 1",
-	"definitions": [
-		{
-			"type": "person"
+	"type": "object",
+	"required": ["organisation"],
+	"properties": {
+		"organisation": {
+			"$ref": "#/definitions/organisation"
 		}
-	]
+	},
+	"definitions": {
+		"base": {
+			"type": "object",
+			"properties": {
+				"apiVersion": {
+					"type": "integer",
+					"description": "An API version to aid in future compatibility."
+				},
+				"apiType": {
+					"type": "string",
+					"description": "One of the standard type names."
+				},
+				"name": {
+					"type": "string",
+					"description": "A friendly name, like a title, or username."
+				},
+				"siteUniqueId": {
+					"description": "An ID that is unique in your database.",
+					"oneOf": [
+						{ "type": "string" },
+						{ "type": "integer" },
+						{ "type": "null" }
+					]
+				}
+			}
+		},
+		"organisation": {
+			"allOf": [
+				{ "$ref": "#/definitions/base" },
+				{
+					"type": "object",
+					"properties": {
+						"apiType": {
+							"const": "Organisation"
+						},
+						"name": {
+							"type": "string",
+							"description": "The name of your organisation."
+						},
+						"venues": {
+							"type": "array",
+							"description": "The venues this organisation uses.",
+							"minItems": 1,
+							"items": {
+								"$ref": "#/definitions/venue"
+							}
+						}
+					},
+					"required": ["apiType", "venues"]
+				}
+			]
+		},
+		"venue": {
+			"allOf": [
+				{ "$ref": "#/definitions/base" },
+				{
+					"type": "object",
+					"properties": {
+						"apiType": {
+							"const": "Venue"
+						},
+						"name": {
+							"type": "string",
+							"description": "The name of your venue, normally a hall."
+						},
+						"gpsLatitude": {
+							"type": ["number", "null"],
+							"description": "Latitude for map placement."
+						},
+						"gpsLongditude": {
+							"type": ["number", "null"],
+							"description": "Longitude for map placement."
+						},
+						"events": {
+							"type": "array",
+							"description": "The events at this venue.",
+							"minItems": 1,
+							"items": {
+								"$ref": "#/definitions/event"
+							}
+						}
+					},
+					"required": ["apiType", "events"]
+				}
+			]
+		},
+		"event": {
+			"allOf": [
+				{ "$ref": "#/definitions/base" },
+				{
+					"type": "object",
+					"properties": {
+						"apiType": {
+							"const": "Event"
+						},
+						"name": {
+							"type": "string",
+							"description": "The name of your event."
+						},
+						"start": {
+							"type": ["string", "null"],
+							"description": "The date the event starts. ISO 8601 format."
+						},
+						"finish": {
+							"type": ["string", "null"],
+							"description": "The date the event finishes. ISO 8601 format."
+						},
+						"attendees": {
+							"type": ["array", "null"],
+							"description": "An optional list of attendees.",
+							"items": {
+								"$ref": "#/definitions/attendee"
+							}
+						}
+					},
+					"required": ["apiType"]
+				}
+			]
+		},
+		"attendee": {
+			"allOf": [
+				{ "$ref": "#/definitions/base" },
+				{
+					"type": "object",
+					"properties": {
+						"apiType": {
+							"const": "Attendee"
+						},
+						"name": {
+							"type": "string",
+							"description": "The attendee name."
+						}
+					},
+					"required": ["apiType"]
+				}
+			]
+		}
+	}
 }

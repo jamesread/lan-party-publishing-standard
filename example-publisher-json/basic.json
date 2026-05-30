@@ -13,7 +13,7 @@
                 "events": [
                     {
                         "start": null,
-                        "finishes": null,
+                        "finish": null,
                         "seatsTotal": null,
                         "seatsAvailable": null,
                         "ticketsOnSale": null,
@@ -36,7 +36,7 @@
                     },
                     {
                         "start": null,
-                        "finishes": null,
+                        "finish": null,
                         "seatsTotal": null,
                         "seatsAvailable": null,
                         "ticketsOnSale": null,
