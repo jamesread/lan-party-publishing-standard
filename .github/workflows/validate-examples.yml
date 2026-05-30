@@ -1,0 +1,48 @@
+name: Validate examples
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install jsonschema
+        run: pip install jsonschema
+
+      - name: Validate example outputs against v2 schema
+        run: |
+          python3 << 'EOF'
+          import glob
+          import json
+          import sys
+
+          import jsonschema
+
+          schema_path = "lan-party-publishing-standard-v2.schema"
+          with open(schema_path, encoding="utf-8") as handle:
+              schema = json.load(handle)
+
+          example_paths = sorted(glob.glob("example-outputs/*.json"))
+          if not example_paths:
+              print("No example JSON files found in example-outputs/")
+              sys.exit(1)
+
+          for path in example_paths:
+              with open(path, encoding="utf-8") as handle:
+                  data = json.load(handle)
+              jsonschema.validate(data, schema)
+              print(f"{path}: valid")
+
+          print(f"Validated {len(example_paths)} file(s) against {schema_path}")
+          EOF

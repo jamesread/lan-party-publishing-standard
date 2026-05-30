@@ -1,73 +1,206 @@
 # lan-party-publishing-standard
 
-This is repository that contains a specification for publishing LAN parties in a JSON format, making your events machine readable. The idea is that it can be used by syndication sites like https://lanlist.info without humans having to manually do anything!
+This is a repository that contains a specification for publishing LAN parties in a JSON format, making your events machine-readable. The idea is that it can be used by syndication sites like https://lanlist.info without humans having to manually do anything!
+
+This standard is written in **British English** (e.g. `organisation` in field names and documentation).
 
 ## Examples & Reference Implementations
 
-This repository only contains the text standard, and some example json files. You can use whatever you like to generate a JSON file that matches the standard, and validate your output against the JSON schema linked in this repository. However, it is much easier to generate the JSON file using a library;
+This repository contains the text standard and some example JSON files. You can use whatever you like to generate a JSON file that matches the standard, and validate your output against the JSON schema linked in this repository. However, it is much easier to generate the JSON file using a library:
 
-* PHP: [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library
+* PHP: [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library (version 2 support pending)
 
 ## Formal specification
 
-The formal JSON Specification is here; [lan-party-publishing-standard-v1.schema](lan-party-publishing-standard-v1.schema). You should be able to validate your JSON output against this JSON schema file to test for bugs.
+The formal JSON specification is here: [lan-party-publishing-standard-v2.schema](lan-party-publishing-standard-v2.schema). You should be able to validate your JSON output against this JSON schema file to test for bugs.
 
-## Human readable specification documentation
+Version 1 remains available as [lan-party-publishing-standard-v1.schema](lan-party-publishing-standard-v1.schema). See [CHANGELOG.md](CHANGELOG.md) for release notes and a migration guide.
 
-The JSON structure is very simple;
+An illustrative version 2 document is in [example-outputs/pixel-pit.json](example-outputs/pixel-pit.json).
 
-* 1x [Organisation](#organisation)
-    * 1 - Many [Venue(s)](#venue)
-        * 1 - Many [Event(s)](#event)
-            * 0 - Many [Attendees](#attendee)
+## Human-readable specification documentation
+
+The JSON structure is very simple:
+
+* 1x [Document root](#document-root)
+    * 1x [Organisation](#organisation)
+        * 0 - Many [Venue(s)](#venue)
+            * 0 - Many [Event(s)](#event)
+                * 0 - Many [Ticket(s)](#ticket)
 
 ## Types
 
-### Base
+### Document root
 
-The base type, from which all types inherit, have the following attributes;
+The top-level JSON object has the following attributes:
 
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
-| apiVersion    | An API version to aid in future compatibility.  |          |
-| apiType       | One of the standard type names.                 |          |
-| name          | A "friendly" name, like a title, or username.   |          |
-| siteUniqueId  | An ID that is unique in your database.           |          |
+| $schema       | URI of the JSON Schema used to validate this document. | `https://raw.githubusercontent.com/jamesread/lan-party-publishing-standard/main/lan-party-publishing-standard-v2.schema` |
+| generator     | Optional identifier for the software that generated this document. | `lan-party-publisher-php 1.3.0` |
+| organisation  | The organisation publishing LAN party data. | - |
+
+### Base
+
+The base type, from which all types inherit, has the following attributes. `publisherUniqueId` is required on every type.
+
+| Property Name | Description | Examples |
+|---------------|-------------|----------|
+| apiVersion    | An API version to aid in future compatibility. Must be `2`. | `2` |
+| apiType       | One of the standard type names.                 | `Organisation` |
+| name          | A "friendly" name, like a title or username.   | `My LAN` |
+| publisherUniqueId  | An ID that is unique in the publisher's system. **Required.** | `mylan`  |
 
 ### Organisation
 
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
-| name          | The name of your oranisation                    | `mylan`  |
-| siteUniqueId  | An ID that is unique in your databse.           | `mylan`  |
-| venues        | The venues this organisation uses.              | -  |
+| name          | The name of your organisation                    | `mylan`  |
+| publisherUniqueId  | An ID that is unique in the publisher's system.           | `mylan`  |
+| websiteUrl    | The organisation website URL.                    | `https://example.com` |
+| steamGroupUrl | The organisation Steam community group URL.      | `https://steamcommunity.com/groups/example` |
+| discordInviteUrl | The organisation Discord server invite URL.   | `https://discord.gg/example` |
+| image         | URL to a banner or logo image. schema.org `image`. | `https://example.com/banner.png` |
+| description   | A free-text description of the organisation.     | `We run LANs in the local area.` |
+| venues        | The venues this organisation uses.               | -  |
 
 ### Venue
 
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
 | name          | The name of your venue, normally a hall.        | `My Village Hall` |
-| siteUniqueId  | An ID that is unique in your database.          | `2`               |
-| gpsLatitude   | Because the site works in multiple countries, a post code, or street name won't be enough to put your venue on the map. See http://getlatlng.com to find your venue lat/lng easily.    | `2`               |
-| gpsLongditude | See above.                                      | See above.        |
+| publisherUniqueId  | An ID that is unique in the publisher's system.          | `2`               |
+| gpsLatitude   | Because the site works in multiple countries, a postcode or street name won't be enough to put your venue on the map. See http://getlatlng.com to find your venue lat/lng easily.    | `51.5072`         |
+| gpsLongitude  | See above.                                      | `0.1276`          |
+| countryCode   | ISO 3166-1 alpha-2 country code for the venue location. | `GB`      |
 | events        | The events at this venue.                       | -       |
 
 ### Event
 
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
-| name          | The name of your event, normally a hall.        | `Awesome Lan 001` |
-| siteUniqueId  | An ID that is unique in your database.          | `1337`               |
-| start         | The date the event starts. ISO 8601 format.     | `2005-08-15T15:52:01+0000`        |
-| finish        | The date the event finishes. ISO 8601 format.   | `2005-08-15T15:52:01+0000`        |
-| attendees     | An (optional) list of attendees. 8601 format.   | Attendee array        |
+| name          | The name of your event.                           | `Awesome LAN 001` |
+| publisherUniqueId  | An ID that is unique in the publisher's system.          | `1337`               |
+| url           | URL for the event page or ticket booking page. schema.org `Event.url`. | `https://example.com/events/awesome-lan-001` |
+| eventStatus   | Lifecycle status using a [schema.org EventStatusType](https://schema.org/EventStatusType) URL. | `https://schema.org/EventScheduled` |
+| eventAttendanceMode | How the event is attended, as a bitset. See [Event attendance mode values](#event-attendance-mode-values). | `1` |
+| startDate     | The date and time the event starts. ISO 8601 without timezone offset (`YYYY-MM-DDTHH:MM:SS`). schema.org `Event.startDate`. | `2021-01-01T00:00:00` |
+| endDate       | The date and time the event ends. ISO 8601 without timezone offset (`YYYY-MM-DDTHH:MM:SS`). schema.org `Event.endDate`. | `2021-01-02T00:00:00` |
+| previousStartDate | Previous start time before rescheduling. ISO 8601 without timezone offset. schema.org `Event.previousStartDate`. | `2021-01-01T00:00:00` |
+| maximumAttendeeCapacity | Total number of seats at the event. schema.org `Event.maximumAttendeeCapacity`. | `100` |
+| remainingAttendeeCapacity | Number of seats still available at the event. schema.org `Event.remainingAttendeeCapacity`. | `50` |
+| tickets       | Ticket types available for the event. See [Ticket](#ticket). | Ticket array |
+| sleeping      | Sleeping arrangements at the event, as a bitset. See [Sleeping values](#sleeping-values). | `4` |
+| hasShowers    | Whether showers are available at the event.     | `true` |
+| alcoholPolicy | Alcohol policy at the event, as a bitset. See [Alcohol policy values](#alcohol-policy-values). | `1` |
+| smokingPolicy | Smoking policy at the event, as a bitset. See [Smoking policy values](#smoking-policy-values). | `2` |
+| agePolicy     | Age policy at the event, as a bitset. See [Age policy values](#age-policy-values). | `4` |
+| foodPolicy    | Food policy at the event, as a bitset. See [Food policy values](#food-policy-values). | `10` |
+| networkConnectionMbps | Local network connection speed in Mbps.  | `1000` |
+| internetConnectionMbps | Internet connection speed in Mbps.      | `1000` |
+| wifiConnectionMbps | Wi-Fi connection speed in Mbps.         | `300` |
+| description   | A free-text description of the event.           | `Test Description` |
 
-### Attendee (optional)
+Event datetimes use [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) `YYYY-MM-DDTHH:MM:SS` format without a timezone offset. Publish times as stated by the organiser; syndicators should not localise them. When `eventStatus` is `https://schema.org/EventRescheduled`, set `previousStartDate` to the prior start time.
+
+#### Event attendance mode values
+
+`eventAttendanceMode` is a bitset. Use `0` when not specified, or sum one or more flag values. These align with [schema.org EventAttendanceMode](https://schema.org/EventAttendanceMode) concepts.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | Offline (in person) |
+| 2 | Online |
+| 4 | Mixed (in person and online) |
+| 8 | Reserved for future use |
+
+For example, `1` means an in-person LAN; `4` means a hybrid event.
+
+#### Sleeping values
+
+`sleeping` is a bitset. Use `0` when sleeping is not arranged, or sum one or more flag values.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | Not overnight |
+| 2 | Private rooms |
+| 4 | Shared room |
+| 8 | Camping |
+
+For example, `12` (`4 + 8`) means shared room and camping are both available.
+
+#### Alcohol policy values
+
+`alcoholPolicy` is a bitset. Use `0` when no policy is set, or sum one or more flag values.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | Not allowed |
+| 2 | BYOB permitted |
+| 4 | Sold on premises |
+| 8 | Designated area only |
+
+For example, `10` (`2 + 8`) means BYOB is permitted in a designated area only.
+
+#### Smoking policy values
+
+`smokingPolicy` is a bitset. Use `0` when no policy is set, or sum one or more flag values.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | Not allowed |
+| 2 | Designated outdoor area |
+| 4 | Designated indoor area |
+| 8 | Vaping permitted |
+
+For example, `10` (`2 + 8`) means vaping is permitted in a designated outdoor area.
+
+#### Age policy values
+
+`agePolicy` is a bitset. Use `0` when no policy is set, or sum one or more flag values.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | Guardian required for minors |
+| 2 | Minimum age 12 |
+| 4 | Minimum age 16 |
+| 8 | Minimum age 18 |
+
+For example, `5` (`1 + 4`) means visitors under 16 must be accompanied by a guardian.
+
+#### Food policy values
+
+`foodPolicy` is a bitset. Use `0` when no policy is set, or sum one or more flag values.
+
+| Value | Meaning |
+|-------|---------|
+| 0 | Not arranged |
+| 1 | No outside food |
+| 2 | Bring your own permitted |
+| 4 | Food sold on site |
+| 8 | Free food provided |
+
+For example, `10` (`2 + 8`) means visitors may bring their own food and free food is also provided.
+
+### Ticket
+
+Each entry in an event's `tickets` array describes one ticket type.
 
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
-| name          | The name of your event, normally a hall.        | `Awesome Lan 001` |
-| siteUniqueId  | An ID that is unique in your database.          | `1337`               |
+| name          | The ticket type name.                           | `Early bird` |
+| description   | Optional free-text details about this ticket.   | `On sale until 7 June 2026` |
+| priceCurrency | ISO 4217 currency code for this ticket price. schema.org `Offer.priceCurrency`. | `GBP` |
+| price         | Ticket price in the given currency. schema.org `Offer.price`.             | `15` |
+| availability  | Ticket availability using a [schema.org ItemAvailability](https://schema.org/ItemAvailability) URL. schema.org `Offer.availability`. | `https://schema.org/InStock` |
+| validFrom     | When admission covered by this ticket begins. ISO 8601 without timezone offset. schema.org `Offer.validFrom`. | `2026-06-13T18:00:00` |
+| validThrough  | When admission covered by this ticket ends. ISO 8601 without timezone offset. schema.org `Offer.validThrough`. | `2026-06-15T18:00:00` |
+| availabilityStarts | When this ticket type becomes available to purchase. ISO 8601 without timezone offset. schema.org `Offer.availabilityStarts`. | `2026-05-01T09:00:00` |
+| availabilityEnds | When this ticket type is no longer available to purchase. ISO 8601 without timezone offset. schema.org `Offer.availabilityEnds`. | `2026-06-07T23:59:59` |
 
-
-
+Use `validFrom` and `validThrough` for the **admission window** (for example a day pass, or access from the night before). Use `availabilityStarts` and `availabilityEnds` for the **purchase window** (when the ticket type is on sale). All datetimes use the same ISO 8601 format as [Event datetimes](#event).
