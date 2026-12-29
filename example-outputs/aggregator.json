@@ -1,0 +1,123 @@
+{
+    "$schema": "https://raw.githubusercontent.com/jamesread/lan-party-publishing-standard/main/lan-party-publishing-standard-v2.schema",
+    "generator": "lanlist.info",
+    "publisher": {
+        "id": "lanlist.info",
+        "name": "lanlist.info",
+        "url": "https://lanlist.info",
+        "termsUrl": "https://lanlist.info/contact"
+    },
+    "organisations": [
+        {
+            "name": "Pixel Pit LAN",
+            "apiType": "Organisation",
+            "apiVersion": 2,
+            "publisherUniqueId": 412,
+            "websiteUrl": "https://pixelpitlan.example.org",
+            "provenance": {
+                "originPublisherId": "pixelpitlan.example.org",
+                "originUniqueId": "pixel-pit-lan",
+                "originUrl": "https://pixelpitlan.example.org/lpps.json",
+                "via": ["lanlist.info"]
+            },
+            "venues": [
+                {
+                    "name": "Beeston Community Centre",
+                    "apiType": "Venue",
+                    "apiVersion": 2,
+                    "publisherUniqueId": 2210,
+                    "gpsLatitude": 52.926,
+                    "gpsLongitude": -1.2155,
+                    "countryCode": "GB",
+                    "provenance": {
+                        "originPublisherId": "pixelpitlan.example.org",
+                        "originUniqueId": "beeston-community-centre",
+                        "originUrl": "https://pixelpitlan.example.org/lpps.json",
+                        "via": ["lanlist.info"]
+                    },
+                    "events": [
+                        {
+                            "name": "Pixel Pit LAN #43",
+                            "apiType": "Event",
+                            "apiVersion": 2,
+                            "publisherUniqueId": 9051,
+                            "url": "https://pixelpitlan.example.org/events/pp-lan-43",
+                            "eventStatus": "https://schema.org/EventScheduled",
+                            "startDate": "2026-08-09T10:00:00",
+                            "endDate": "2026-08-10T18:00:00",
+                            "provenance": {
+                                "originPublisherId": "pixelpitlan.example.org",
+                                "originUniqueId": "pp-lan-43",
+                                "originUrl": "https://pixelpitlan.example.org/lpps.json",
+                                "via": ["lanlist.info"]
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Northern Frag Weekend",
+            "apiType": "Organisation",
+            "apiVersion": 2,
+            "publisherUniqueId": 318,
+            "websiteUrl": "https://fragweekend.example.net",
+            "provenance": {
+                "originPublisherId": "lanlist.info",
+                "originUniqueId": 318,
+                "originUrl": "https://lanlist.info/organizers/318",
+                "originTermsUrl": "https://lanlist.info/contact",
+                "via": []
+            },
+            "venues": [
+                {
+                    "name": "Leeds Scout Hut",
+                    "apiType": "Venue",
+                    "apiVersion": 2,
+                    "publisherUniqueId": 1877,
+                    "gpsLatitude": 53.8008,
+                    "gpsLongitude": -1.5491,
+                    "countryCode": "GB",
+                    "provenance": {
+                        "originPublisherId": "lanlist.info",
+                        "originUniqueId": 1877,
+                        "originTermsUrl": "https://lanlist.info/contact",
+                        "via": []
+                    },
+                    "events": [
+                        {
+                            "name": "Northern Frag Weekend 12",
+                            "apiType": "Event",
+                            "apiVersion": 2,
+                            "publisherUniqueId": 9102,
+                            "url": "https://lanlist.info/events/9102",
+                            "startDate": "2026-09-19T12:00:00",
+                            "endDate": "2026-09-20T16:00:00",
+                            "provenance": {
+                                "originPublisherId": "lanlist.info",
+                                "originUniqueId": 9102,
+                                "originUrl": "https://lanlist.info/events/9102",
+                                "originTermsUrl": "https://lanlist.info/contact",
+                                "via": []
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Rheinland LAN",
+            "apiType": "Organisation",
+            "apiVersion": 2,
+            "publisherUniqueId": 455,
+            "provenance": {
+                "originPublisherId": "partylist.example.de",
+                "originUniqueId": "org-77",
+                "originUrl": "https://partylist.example.de/api/lpps",
+                "originTermsUrl": "https://partylist.example.de/terms",
+                "via": ["lanlist.info"]
+            },
+            "venues": []
+        }
+    ]
+}

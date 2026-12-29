@@ -16,14 +16,15 @@ The formal JSON specification is here: [lan-party-publishing-standard-v2.schema]
 
 Version 1 remains available as [lan-party-publishing-standard-v1.schema](lan-party-publishing-standard-v1.schema). See [CHANGELOG.md](CHANGELOG.md) for release notes and a migration guide.
 
-An illustrative version 2 document is in [example-outputs/pixel-pit.json](example-outputs/pixel-pit.json).
+An illustrative version 2 document is in [example-outputs/pixel-pit.json](example-outputs/pixel-pit.json). An aggregator document, with several organisations and provenance, is in [example-outputs/aggregator.json](example-outputs/aggregator.json).
 
 ## Human-readable specification documentation
 
 The JSON structure is very simple:
 
 * 1x [Document root](#document-root)
-    * 1x [Organisation](#organisation)
+    * 0 - 1x [Publisher](#publisher)
+    * 1x [Organisation](#organisation), or 0 - Many in `organisations` (aggregators)
         * 0 - Many [Venue(s)](#venue)
             * 0 - Many [Event(s)](#event)
                 * 0 - Many [Ticket(s)](#ticket)
@@ -38,7 +39,18 @@ The top-level JSON object has the following attributes:
 |---------------|-------------|----------|
 | $schema       | URI of the JSON Schema used to validate this document. | `https://raw.githubusercontent.com/jamesread/lan-party-publishing-standard/main/lan-party-publishing-standard-v2.schema` |
 | generator     | Optional identifier for the software that generated this document. | `lan-party-publisher-php 2.3.0` |
-| organisation  | The organisation publishing LAN party data. | - |
+| publisher     | Optional. Who produced this document. See [Publisher](#publisher). Aggregators should include it. | - |
+| organisation  | The organisation publishing LAN party data. Use either `organisation` or `organisations`. | - |
+| organisations | An array of organisations, for aggregators that publish many. Use either `organisation` or `organisations`. | - |
+
+### Publisher
+
+| Property Name | Description | Examples |
+|---------------|-------------|----------|
+| id            | **Required.** A stable identifier for the publisher: its domain name. Same format as a [publisher unique ID](#publisher-unique-ids), but always a string. | `lanlist.info` |
+| name          | Display name. | `lanlist.info` |
+| url           | Website URL. | `https://lanlist.info` |
+| termsUrl      | A page giving the publisher's terms of use and how to credit it. | `https://lanlist.info/contact` |
 
 ### Base
 
@@ -50,6 +62,7 @@ The base type, from which all types inherit, has the following attributes. `publ
 | apiType       | One of the standard type names.                 | `Organisation` |
 | name          | A "friendly" name, like a title or username.   | `My LAN` |
 | publisherUniqueId  | An ID that is unique in the publisher's system. **Required.** See [Publisher unique IDs](#publisher-unique-ids). | `mylan`  |
+| provenance    | Optional. Where the record first came from. See [Aggregators and provenance](#aggregators-and-provenance). | - |
 
 #### Publisher unique IDs
 
@@ -222,3 +235,42 @@ Each entry in an event's `tickets` array describes one ticket type.
 | availabilityEnds | When this ticket type is no longer available to purchase. ISO 8601 without timezone offset. schema.org `Offer.availabilityEnds`. | `2026-06-07T23:59:59` |
 
 Use `validFrom` and `validThrough` for the **admission window** (for example a day pass, or access from the night before). Use `availabilityStarts` and `availabilityEnds` for the **purchase window** (when the ticket type is on sale). All datetimes use the same ISO 8601 format as [Event datetimes](#event).
+
+## Aggregators and provenance
+
+An aggregator (a listing site such as [lanlist.info](https://lanlist.info)) re-publishes records it got from organisers' own feeds, from other aggregators, or that people entered on the aggregator itself. Provenance says where each record really came from, so it can be credited, it isn't mistaken for the organiser's own source, and it doesn't loop between aggregators.
+
+### Provenance
+
+`provenance` may appear on an Organisation, Venue or Event.
+
+| Property Name | Description | Examples |
+|---------------|-------------|----------|
+| originPublisherId | **Required.** The [publisher](#publisher) `id` of the record's origin: the organiser's domain for its own feed, or the aggregator where the record was entered. | `pixelpitlan.example.org` |
+| originUniqueId | **Required.** The record's `publisherUniqueId` at the origin. | `pp-lan-43` |
+| originUrl     | The origin's feed or page for this record. | `https://pixelpitlan.example.org/lpps.json` |
+| originTermsUrl | The origin publisher's `termsUrl`, kept so its credit survives re-export. | `https://lanlist.info/contact` |
+| via           | Publisher ids of the aggregators the record has passed through, oldest first, not including the origin. | `["lanlist.info"]` |
+
+A record without `provenance` comes from the document's publisher. When a document has no `publisher`, consumers use the host name of the URL they fetched it from as its publisher id.
+
+### Rules for aggregators
+
+* A record's global identity is `originPublisherId` + `originUniqueId`. Use it to match the same record arriving from different feeds. `publisherUniqueId` stays your own ID for the record.
+* When you re-publish a record you got from elsewhere, keep every `origin*` property as it is, and append your own publisher id to `via`. For a record entered on your own site, set `originPublisherId` to your own id and leave `via` empty.
+* When importing, drop any record whose `via` already contains your publisher id, or whose `originPublisherId` is your own. These are your own records coming back.
+* Prefer the origin's own feed over any copy, and a shorter `via` chain over a longer one.
+* Show where a record came from, and link to `originTermsUrl` when there is one.
+
+### Fetching aggregator feeds
+
+An aggregator may require an API key, sent in an `X-API-Key` request header. Keys are bound to a user of the aggregator, so it can see who fetched what and revoke access. A missing or invalid key gets `401 Unauthorized`.
+
+By default an aggregator feed lists upcoming events that are not cancelled. These optional query parameters widen it:
+
+| Parameter | Effect |
+|-----------|--------|
+| `includeCancelled=1` | Also list cancelled events (`eventStatus` `https://schema.org/EventCancelled`). |
+| `includePast=1` | Also list events that have ended. |
+
+Both can be combined: `?includeCancelled=1&includePast=1`.
