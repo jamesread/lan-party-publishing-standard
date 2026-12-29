@@ -8,7 +8,7 @@ This standard is written in **British English** (e.g. `organisation` in field na
 
 This repository contains the text standard and some example JSON files. You can use whatever you like to generate a JSON file that matches the standard, and validate your output against the JSON schema linked in this repository. However, it is much easier to generate the JSON file using a library:
 
-* PHP: [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library (version 2 support pending)
+* PHP: [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library (v2.x of the library publishes version 2 of this standard; v1.x publishes version 1)
 
 ## Formal specification
 
@@ -37,7 +37,7 @@ The top-level JSON object has the following attributes:
 | Property Name | Description | Examples |
 |---------------|-------------|----------|
 | $schema       | URI of the JSON Schema used to validate this document. | `https://raw.githubusercontent.com/jamesread/lan-party-publishing-standard/main/lan-party-publishing-standard-v2.schema` |
-| generator     | Optional identifier for the software that generated this document. | `lan-party-publisher-php 1.3.0` |
+| generator     | Optional identifier for the software that generated this document. | `lan-party-publisher-php 2.3.0` |
 | organisation  | The organisation publishing LAN party data. | - |
 
 ### Base

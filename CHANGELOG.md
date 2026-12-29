@@ -57,7 +57,7 @@ Set `apiVersion` to `2` on all typed objects (`Organisation`, `Venue`, `Event`).
 | — | `remainingAttendeeCapacity` | Replaces informal `seatsAvailable` |
 | — | `tickets[]` | Replaces separate ticket price/status fields |
 | — | Policy bitsets | `sleeping`, `alcoholPolicy`, `smokingPolicy`, `agePolicy`, `foodPolicy` |
-| — | `networkConnectionMbps`, `internetConnectionMbps`, `hasShowers` | LAN-specific amenities |
+| — | `networkConnectionMbps`, `internetConnectionMbps`, `wifiConnectionMbps`, `hasShowers` | LAN-specific amenities |
 | `attendees[]` | — | **Removed** (GDPR/privacy) |
 
 Datetimes use ISO 8601 `YYYY-MM-DDTHH:MM:SS` format without a timezone offset. Syndicators should display them as published, without localisation.
@@ -84,4 +84,4 @@ Replaces informal fields such as `ticketPriceInAdvance`, `ticketPriceOnDoor`, `i
 
 ### Reference implementation
 
-The [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library will be updated separately to emit version 2 documents.
+The [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library emits version 2 documents from library version 2.0.0 onwards. Use library v1.x for version 1 documents.
