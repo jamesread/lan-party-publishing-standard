@@ -2,6 +2,15 @@
 
 This standard is written in British English (e.g. `organisation`, `colour` in prose).
 
+## Version 2.1.0
+
+### Changed
+
+- `publisherUniqueId` now has a fixed format: a string of 1 to 64 characters matching `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`, or a non-negative integer. Empty strings, spaces and other punctuation are rejected. This is the format [lanlist.info](https://lanlist.info) already required to import a feed, so documents lanlist accepted remain valid.
+- Optional event and ticket properties may now be `null` as well as omitted: `eventAttendanceMode`, `sleeping`, `hasShowers`, `alcoholPolicy`, `smokingPolicy`, `agePolicy`, `foodPolicy`, `networkConnectionMbps`, `internetConnectionMbps`, `wifiConnectionMbps`, event `description`, and ticket `priceCurrency`. Omitted and `null` both mean *not stated*; `false` and `0` are stated values. See [Unknown values](README.md#unknown-values).
+
+`apiVersion` remains `2`. Apart from the ID format, every version 2.0.0 document is a valid version 2.1.0 document.
+
 ## Version 2.0.0
 
 Initial public release of version 2.
@@ -57,7 +66,7 @@ Set `apiVersion` to `2` on all typed objects (`Organisation`, `Venue`, `Event`).
 | — | `remainingAttendeeCapacity` | Replaces informal `seatsAvailable` |
 | — | `tickets[]` | Replaces separate ticket price/status fields |
 | — | Policy bitsets | `sleeping`, `alcoholPolicy`, `smokingPolicy`, `agePolicy`, `foodPolicy` |
-| — | `networkConnectionMbps`, `internetConnectionMbps`, `hasShowers` | LAN-specific amenities |
+| — | `networkConnectionMbps`, `internetConnectionMbps`, `wifiConnectionMbps`, `hasShowers` | LAN-specific amenities |
 | `attendees[]` | — | **Removed** (GDPR/privacy) |
 
 Datetimes use ISO 8601 `YYYY-MM-DDTHH:MM:SS` format without a timezone offset. Syndicators should display them as published, without localisation.
@@ -84,4 +93,4 @@ Replaces informal fields such as `ticketPriceInAdvance`, `ticketPriceOnDoor`, `i
 
 ### Reference implementation
 
-The [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library will be updated separately to emit version 2 documents.
+The [lan-party-publisher-php](https://github.com/jamesread/lan-party-publisher-php) library emits version 2 documents from library version 2.0.0 onwards. Use library v1.x for version 1 documents.
