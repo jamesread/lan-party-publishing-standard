@@ -2,6 +2,18 @@
 
 This standard is written in British English (e.g. `organisation`, `colour` in prose).
 
+## Version 2.2.0
+
+Support for aggregators. Every version 2.1.0 document is a valid version 2.2.0 document, and `apiVersion` remains `2`.
+
+### Added
+
+- `publisher` at the document root: `id` (the publisher's domain name), `name`, `url`, and `termsUrl` for its terms and how to credit it.
+- `organisations`, an array, as an alternative to `organisation`, so one document can hold many organisations. A document has exactly one of the two.
+- `provenance` on Organisation, Venue and Event: `originPublisherId`, `originUniqueId`, `originUrl`, `originTermsUrl` and `via`.
+- [Aggregators and provenance](README.md#aggregators-and-provenance): how to match records, re-publish them, and avoid loops; the `X-API-Key` header for aggregator feeds; and the `includeCancelled` and `includePast` query parameters.
+- [example-outputs/aggregator.json](example-outputs/aggregator.json).
+
 ## Version 2.1.0
 
 ### Changed
