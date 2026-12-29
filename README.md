@@ -49,7 +49,25 @@ The base type, from which all types inherit, has the following attributes. `publ
 | apiVersion    | An API version to aid in future compatibility. Must be `2`. | `2` |
 | apiType       | One of the standard type names.                 | `Organisation` |
 | name          | A "friendly" name, like a title or username.   | `My LAN` |
-| publisherUniqueId  | An ID that is unique in the publisher's system. **Required.** | `mylan`  |
+| publisherUniqueId  | An ID that is unique in the publisher's system. **Required.** See [Publisher unique IDs](#publisher-unique-ids). | `mylan`  |
+
+#### Publisher unique IDs
+
+Syndicators use `publisherUniqueId` to recognise the same organisation, venue or event each time they read your document, so an ID must:
+
+* be unique among objects of the same type (`Venue`, `Event`) that you publish;
+* never change for the same object between documents, even if its name or dates change;
+* be either a **string** of 1 to 64 characters that starts with a letter or digit and continues with letters, digits, `.`, `_`, `:` or `-` (regular expression `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`), or a **non-negative integer**.
+
+Spaces, `#`, `/` and other punctuation are not allowed. A database primary key (`1337`) or a slug (`pixel-pit-lan-42`) both work well.
+
+### Unknown values
+
+Any optional property may be omitted or set to `null`. Both mean **not stated**: the publisher has not said, and syndicators should show the value as unknown. This is different from a stated value:
+
+* `hasShowers: false` means there are no showers; omit it or use `null` if you don't know.
+* `networkConnectionMbps: 0` claims a 0 Mbps network; omit it or use `null` if you don't know.
+* For the policy bitsets, `0` means the organiser has not arranged anything (for example, no sleeping arrangements); omit it or use `null` if you haven't said.
 
 ### Organisation
 

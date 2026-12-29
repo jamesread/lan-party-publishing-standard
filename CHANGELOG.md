@@ -2,6 +2,15 @@
 
 This standard is written in British English (e.g. `organisation`, `colour` in prose).
 
+## Version 2.1.0
+
+### Changed
+
+- `publisherUniqueId` now has a fixed format: a string of 1 to 64 characters matching `^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$`, or a non-negative integer. Empty strings, spaces and other punctuation are rejected. This is the format [lanlist.info](https://lanlist.info) already required to import a feed, so documents lanlist accepted remain valid.
+- Optional event and ticket properties may now be `null` as well as omitted: `eventAttendanceMode`, `sleeping`, `hasShowers`, `alcoholPolicy`, `smokingPolicy`, `agePolicy`, `foodPolicy`, `networkConnectionMbps`, `internetConnectionMbps`, `wifiConnectionMbps`, event `description`, and ticket `priceCurrency`. Omitted and `null` both mean *not stated*; `false` and `0` are stated values. See [Unknown values](README.md#unknown-values).
+
+`apiVersion` remains `2`. Apart from the ID format, every version 2.0.0 document is a valid version 2.1.0 document.
+
 ## Version 2.0.0
 
 Initial public release of version 2.
